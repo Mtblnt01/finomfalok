@@ -22,7 +22,5 @@ class DishFactory extends Factory
             'category' => $this->faker->randomElement(['Leves', 'Előétel', 'Főétel', 'Desszert', 'Ital', 'Saláta', 'Tészta', 'Pizza', 'Grill', 'Vegetáriánus', 'Vegan', 'Gluténmentes']),
             'price' => $this->faker->randomFloat(2, 5, 50),
         ];
-
-
     }
 }

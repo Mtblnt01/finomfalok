@@ -13,7 +13,8 @@ class finomfaloktest extends TestCase
      */
     public function test_example(): void
     {
+        $this->seed(\Database\Seeders\DishSeeder::class);
         $response = $this->get('api/dishes');
-        $response->assertStatus(200);
+        $response->assertStatus(200)->assertJsonCount(10);
     }
 }

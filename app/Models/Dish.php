@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Dish extends Model
 {
-    protected $fillable = [
-        'name', 
-        'description', 
-        'category', 
-        'price'
-    ];
-
     use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'description',
+        'category',
+        'price',
+    ];
 }

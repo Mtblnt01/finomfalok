@@ -4,73 +4,72 @@ namespace App\Http\Controllers;
 
 use App\Models\Dish;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class DishController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * GET /api/dishes – Listázza az összes fogást.
      */
-    public function index()
+    public function index(): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'string|max:255',
-            'description' => 'string|max:255',
-            'category' => 'string|max:50',
-            'price' => 'numeric|min:0',
-        ]);
+        $dishes = Dish::all();
+        return response()->json($dishes);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * GET /api/dishes/search/{query} – Szűrés név vagy kategória alapján.
      */
-    public function store(Request $request)
+    public function search(string $query): JsonResponse
     {
-        $this->validate($request, [
-            'name' => 'required|string|max:255',
+        $dishes = Dish::where('name', 'like', "%{$query}%")
+            ->orWhere('category', 'like', "%{$query}%")
+            ->get();
+
+        return response()->json($dishes);
+    }
+
+    /**
+     * POST /api/dishes – Új fogás rögzítése.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'category' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
+            'category'    => 'required|string|max:50',
+            'price'       => 'required|numeric|min:0',
         ]);
 
-        $dish = Dish::create($request->all());
+        $dish = Dish::create($validated);
         return response()->json($dish, 201);
     }
 
     /**
-     * Display the specified resource.
+     * PUT /api/dishes/{id} – Fogás módosítása.
      */
-    public function show(Dish $dish)
+    public function update(Request $request, int $id): JsonResponse
     {
-        $this->validate(request(), [
-            'name' => 'string|max:255',
-            'description' => 'string|max:255',
-            'category' => 'string|max:50',
-            'price' => 'numeric|min:0',
+        $dish = Dish::findOrFail($id);
+
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'category'    => 'required|string|max:50',
+            'price'       => 'required|numeric|min:0',
         ]);
+
+        $dish->update($validated);
         return response()->json($dish);
     }
 
     /**
-     * Update the specified resource in storage.
+     * DELETE /api/dishes/{id} – Fogás törlése.
      */
-    public function update(Request $request, Dish $dish)
+    public function destroy(int $id): JsonResponse
     {
-        $validation = $this->validate($request, [
-            'name' => 'string|max:255',
-            'description' => 'string|max:255',
-            'category' => 'string|max:50',
-            'price' => 'numeric|min:0',
-        ]);
-        $dish->update($request->all());
-        return response()->json($dish);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Dish $dish)
-    {
+        $dish = Dish::findOrFail($id);
         $dish->delete();
-        return response()->json(null, 204);
+        return response()->json(['message' => 'Fogás sikeresen törölve.']);
     }
 }
